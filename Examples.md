@@ -39,7 +39,7 @@ This guide provides practical examples of using REST Express in common scenarios
                   "key": "password",
                   "value": "123456",
                   "type": "text"
-                }
+              }
               ]
             }
           }
@@ -137,8 +137,8 @@ public class UserManager : MonoBehaviour
           "request": {
             "method": "GET",
             "url": "{{base_url}}/progress/level/{{levelId}}"
-          }
         }
+    }
       ]
     }
   ]
@@ -217,7 +217,7 @@ public class GameProgressManager : MonoBehaviour
 public class MediaUploadManager : MonoBehaviour
 {
     public void UploadMedia(string audioPath, string imagePath, string description)
-    {
+        {
         ApiClient.Instance.UploadMediaFiles(
             audio: audioPath,
             image: imagePath,
@@ -248,19 +248,19 @@ public class ApiErrorHandler : MonoBehaviour
         {
             var errorJson = JsonUtility.FromJson<ErrorResponse>(error);
             switch (errorJson.status)
-            {
-                case 401:
+        {
+            case 401:
                     // Handle unauthorized
-                    break;
-                case 403:
+                break;
+            case 403:
                     // Handle forbidden
-                    break;
-                case 404:
+                break;
+            case 404:
                     // Handle not found
-                    break;
-                default:
+                break;
+            default:
                     // Handle other errors
-                    break;
+                break;
             }
         }
         catch
@@ -278,7 +278,7 @@ ApiClient.Instance.GetUserProfile(
     },
     onError: (error) => {
         ApiErrorHandler.HandleError(error);
-    }
+}
 );
 ```
 
