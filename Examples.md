@@ -3,44 +3,52 @@
 This guide provides practical examples of using REST Express in common scenarios. Each example includes both the Postman setup and the resulting Unity implementation.
 
 ## Table of Contents
-- [Authentication Flow](#authentication-flow)
-- [File Upload](#file-upload)
-- [Pagination](#pagination)
-- [Real-time Updates](#real-time-updates)
+- [User Management](#user-management)
+- [Game Progress](#game-progress)
+- [Media Upload](#media-upload)
 - [Error Handling](#error-handling)
-- [Complex Data Types](#complex-data-types)
 
-## Authentication Flow
+## User Management
 
 ### Postman Collection Setup
 ```json
 {
   "item": [
     {
-      "name": "Auth",
+      "name": "User Management",
       "item": [
         {
-          "name": "Login",
+          "name": "Create User",
           "request": {
             "method": "POST",
-            "url": "{{base_url}}/auth/login",
+            "url": "{{base_url}}/users",
             "body": {
-              "mode": "raw",
-              "raw": {
-                "email": "user@example.com",
-                "password": "password123"
-              }
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "username",
+                  "value": "simple_yet_efficient",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "aqaddora96@gmail.com",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "123456",
+                  "type": "text"
+                }
+              ]
             }
           }
         },
         {
-          "name": "Refresh Token",
+          "name": "Get User Profile",
           "request": {
-            "method": "POST",
-            "url": "{{base_url}}/auth/refresh",
-            "header": {
-              "Authorization": "Bearer {{refresh_token}}"
-            }
+            "method": "GET",
+            "url": "{{base_url}}/users/{{userId}}"
           }
         }
       ]
@@ -49,77 +57,153 @@ This guide provides practical examples of using REST Express in common scenarios
 }
 ```
 
-### Generated Code Usage
+### Unity Implementation
 ```csharp
-// Login and store tokens
-public class GameManager : MonoBehaviour
+public class UserManager : MonoBehaviour
 {
-    private ApiClient api;
-    private string accessToken;
-    private string refreshToken;
-
-    async void Start()
+    private void Start()
     {
-        api = new ApiClient("https://api.example.com");
-        
-        try
-        {
-            var response = await api.Auth.LoginAsync(new LoginRequest
-            {
-                Email = "user@example.com",
-                Password = "password123"
-            });
-            
-            accessToken = response.AccessToken;
-            refreshToken = response.RefreshToken;
-            
-            // Setup auth provider
-            api.SetAuthProvider(new JwtAuthProvider(accessToken));
-        }
-        catch (ApiException ex)
-        {
-            Debug.LogError($"Login failed: {ex.Message}");
-        }
+        // Create a new user
+        ApiClient.Instance.CreateUser(
+            onSuccess: (response) => {
+                Debug.Log($"User created: {response}");
+                // After successful creation, get the user profile
+                GetUserProfile();
+            },
+            onError: (error) => {
+                Debug.LogError($"User creation failed: {error}");
+            }
+        );
     }
-}
 
-// Custom auth provider
-public class JwtAuthProvider : IAuthProvider
-{
-    private string token;
-    
-    public JwtAuthProvider(string token)
+    private void GetUserProfile()
     {
-        this.token = token;
-    }
-    
-    public void ApplyAuth(UnityWebRequest request)
-    {
-        request.SetRequestHeader("Authorization", $"Bearer {token}");
+        ApiClient.Instance.GetUserProfile(
+            onSuccess: (response) => {
+                Debug.Log($"User profile: {response}");
+                // Process user profile data
+            },
+            onError: (error) => {
+                Debug.LogError($"Failed to get user profile: {error}");
+            }
+        );
     }
 }
 ```
 
-## File Upload
+## Game Progress
 
 ### Postman Collection Setup
 ```json
 {
-  "name": "Upload Profile Picture",
+  "item": [
+    {
+      "name": "Game Progress",
+      "item": [
+        {
+          "name": "Save Level Progress",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/progress/level",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "levelId",
+                  "value": "{{levelId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "score",
+                  "value": "1000",
+                  "type": "text"
+                },
+                {
+                  "key": "stars",
+                  "value": "3",
+                  "type": "text"
+                },
+                {
+                  "key": "timeSpent",
+                  "value": "120",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Level Status",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/progress/level/{{levelId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+### Unity Implementation
+```csharp
+public class GameProgressManager : MonoBehaviour
+{
+    public void SaveLevelProgress(int score, int stars, float timeSpent)
+    {
+        ApiClient.Instance.SaveLevelProgress(
+            score: score.ToString(),
+            stars: stars.ToString(),
+            timeSpent: timeSpent.ToString(),
+            onSuccess: (response) => {
+                Debug.Log($"Level progress saved: {response}");
+            },
+            onError: (error) => {
+                Debug.LogError($"Failed to save progress: {error}");
+            }
+        );
+    }
+
+    public void GetCurrentLevelStatus()
+    {
+        ApiClient.Instance.GetLevelStatus(
+            onSuccess: (response) => {
+                Debug.Log($"Level status: {response}");
+                // Update UI with level status
+            },
+            onError: (error) => {
+                Debug.LogError($"Failed to get level status: {error}");
+            }
+        );
+    }
+}
+```
+
+## Media Upload
+
+### Postman Collection Setup
+```json
+{
+  "name": "Upload Media Files",
   "request": {
     "method": "POST",
-    "url": "{{base_url}}/users/profile/picture",
+    "url": "{{base_url}}/media/upload",
     "body": {
       "mode": "formdata",
       "formdata": [
         {
-          "key": "picture",
+          "key": "audio",
           "type": "file",
-          "src": "/path/to/file"
+          "src": "/path/to/audio.mp3"
         },
         {
-          "key": "userId",
-          "value": "123",
+          "key": "image",
+          "type": "file",
+          "src": "/path/to/image.jpg"
+        },
+        {
+          "key": "description",
+          "value": "Media upload description",
           "type": "text"
         }
       ]
@@ -130,156 +214,23 @@ public class JwtAuthProvider : IAuthProvider
 
 ### Unity Implementation
 ```csharp
-public class ProfileManager : MonoBehaviour
+public class MediaUploadManager : MonoBehaviour
 {
-    public async Task<bool> UploadProfilePicture(string userId, string imagePath)
+    public void UploadMedia(string audioPath, string imagePath, string description)
     {
-        try
-        {
-            var response = await api.Users.UploadProfilePictureAsync(
-                userId,
-                imagePath
-            );
-            
-            Debug.Log($"Picture uploaded: {response.PictureUrl}");
-            return true;
-        }
-        catch (ApiException ex)
-        {
-            Debug.LogError($"Upload failed: {ex.Message}");
-            return false;
-        }
-    }
-}
-
-// Usage in UI
-public class ProfileUI : MonoBehaviour
-{
-    public void OnPictureSelected(string path)
-    {
-        StartCoroutine(UploadPicture(path));
-    }
-    
-    private IEnumerator UploadPicture(string path)
-    {
-        var loadingUI = ShowLoadingUI();
-        
-        yield return api.Users.UploadProfilePicture(
-            UserManager.CurrentUserId,
-            path,
+        ApiClient.Instance.UploadMediaFiles(
+            audio: audioPath,
+            image: imagePath,
+            description: description,
             onSuccess: (response) => {
-                UpdateProfileImage(response.PictureUrl);
-                loadingUI.Hide();
+                Debug.Log($"Media uploaded successfully: {response}");
+                // Handle successful upload
             },
             onError: (error) => {
-                ShowError("Upload failed");
-                loadingUI.Hide();
+                Debug.LogError($"Media upload failed: {error}");
+                // Handle upload error
             }
         );
-    }
-}
-```
-
-## Pagination
-
-### Postman Collection Setup
-```json
-{
-  "name": "List Items",
-  "request": {
-    "method": "GET",
-    "url": "{{base_url}}/items",
-    "query": [
-      {
-        "key": "page",
-        "value": "1"
-      },
-      {
-        "key": "limit",
-        "value": "20"
-      }
-    ]
-  }
-}
-```
-
-### Unity Implementation
-```csharp
-public class ItemListManager : MonoBehaviour
-{
-    private int currentPage = 1;
-    private const int ItemsPerPage = 20;
-    
-    public async Task<List<Item>> LoadNextPage()
-    {
-        try
-        {
-            var response = await api.Items.ListItemsAsync(
-                page: currentPage,
-                limit: ItemsPerPage
-            );
-            
-            currentPage++;
-            return response.Items;
-        }
-        catch (ApiException ex)
-        {
-            Debug.LogError($"Failed to load items: {ex.Message}");
-            return new List<Item>();
-        }
-    }
-}
-
-// UI Implementation
-public class InfiniteScrollView : MonoBehaviour
-{
-    private ItemListManager itemManager;
-    
-    public void OnScrolledToBottom()
-    {
-        LoadMoreItems();
-    }
-    
-    private async void LoadMoreItems()
-    {
-        var items = await itemManager.LoadNextPage();
-        foreach (var item in items)
-        {
-            AddItemToUI(item);
-        }
-    }
-}
-```
-
-## Real-time Updates
-
-### Polling Example
-```csharp
-public class GameStateManager : MonoBehaviour
-{
-    private float pollInterval = 5f;
-    private bool isPolling = false;
-    
-    public void StartPolling()
-    {
-        if (!isPolling)
-        {
-            isPolling = true;
-            StartCoroutine(PollGameState());
-        }
-    }
-    
-    private IEnumerator PollGameState()
-    {
-        while (isPolling)
-        {
-            yield return api.Game.GetStateAsync(
-                onSuccess: (state) => UpdateGameState(state),
-                onError: (error) => Debug.LogError(error)
-            );
-            
-            yield return new WaitForSeconds(pollInterval);
-        }
     }
 }
 ```
@@ -290,91 +241,46 @@ public class GameStateManager : MonoBehaviour
 ```csharp
 public class ApiErrorHandler : MonoBehaviour
 {
-    public static void HandleError(ApiException ex)
+    public static void HandleError(string error)
     {
-        switch (ex.StatusCode)
+        // Parse the error response
+        try
         {
-            case 401:
-                GameManager.Instance.ShowLoginPrompt();
-                break;
-            case 403:
-                UIManager.ShowError("Access denied");
-                break;
-            case 404:
-                UIManager.ShowError("Resource not found");
-                break;
-            case 429:
-                StartCoroutine(RetryAfterDelay(ex.RetryAfter));
-                break;
-            default:
-                UIManager.ShowError("An unexpected error occurred");
-                break;
+            var errorJson = JsonUtility.FromJson<ErrorResponse>(error);
+            switch (errorJson.status)
+            {
+                case 401:
+                    // Handle unauthorized
+                    break;
+                case 403:
+                    // Handle forbidden
+                    break;
+                case 404:
+                    // Handle not found
+                    break;
+                default:
+                    // Handle other errors
+                    break;
+            }
+        }
+        catch
+        {
+            // Handle parsing error
+            Debug.LogError($"Error parsing response: {error}");
         }
     }
 }
 
 // Usage in API calls
-try
-{
-    await api.Users.UpdateProfileAsync(userData);
-}
-catch (ApiException ex)
-{
-    ApiErrorHandler.HandleError(ex);
-}
-```
-
-## Complex Data Types
-
-### Nested Objects
-```csharp
-// API Response
-public class UserProfile
-{
-    public string Id { get; set; }
-    public string Name { get; set; }
-    public Address Address { get; set; }
-    public List<Achievement> Achievements { get; set; }
-}
-
-public class Address
-{
-    public string Street { get; set; }
-    public string City { get; set; }
-    public string Country { get; set; }
-}
-
-public class Achievement
-{
-    public string Id { get; set; }
-    public string Title { get; set; }
-    public DateTime UnlockedAt { get; set; }
-}
-
-// Usage
-public class ProfileView : MonoBehaviour
-{
-    public async void LoadProfile(string userId)
-    {
-        try
-        {
-            var profile = await api.Users.GetProfileAsync(userId);
-            
-            // Update UI
-            nameText.text = profile.Name;
-            addressText.text = $"{profile.Address.Street}, {profile.Address.City}";
-            
-            foreach (var achievement in profile.Achievements)
-            {
-                AddAchievementToUI(achievement);
-            }
-        }
-        catch (ApiException ex)
-        {
-            ApiErrorHandler.HandleError(ex);
-        }
+ApiClient.Instance.GetUserProfile(
+    onSuccess: (response) => {
+        // Handle success
+    },
+    onError: (error) => {
+        ApiErrorHandler.HandleError(error);
     }
-}
+);
 ```
 
+These examples demonstrate the core functionality available in REST Express. For more specific use cases or custom implementations, check our [Best Practices](https://github.com/simple-yet-efficient/rest-express/wiki/Best-Practices) guide or [contact support](mailto:aqaddora96@gmail.com). 
 These examples demonstrate common use cases and best practices when using REST Express in a Unity project. For more specific examples or custom scenarios, check our [Best Practices](Best-Practices.md) guide or [contact support](mailto:aqaddora96@gmail.com). 
