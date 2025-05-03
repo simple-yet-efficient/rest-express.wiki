@@ -225,4 +225,4 @@ private IEnumerator SendRequestCoroutine(string url, string method,
 }
 ```
 
-For more detailed examples, check the [Examples](Examples.md) page. 
+For more detailed examples, check the [Examples](https://github.com/simple-yet-efficient/rest-express/wiki/Examples) page. 
