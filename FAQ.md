@@ -17,7 +17,7 @@
 **A:** Yes! REST Express generates both async and coroutine versions of your API methods. You can choose which style to use based on your needs.
 
 ### Q: Does it support file uploads?
-**A:** Yes, REST Express fully supports file uploads through multipart/form-data requests. See our [Examples](Examples.md#file-upload) for implementation details.
+**A:** Yes, REST Express fully supports file uploads through multipart/form-data requests. See our [Examples](https://github.com/simple-yet-efficient/rest-express/wiki/Examples#file-upload) for implementation details.
 
 ### Q: Can I customize the generated code?
 **A:** Absolutely! REST Express offers extensive customization options through:
@@ -25,7 +25,7 @@
 - Naming conventions
 - Type generation rules
 - Base classes
-See our [Code Generation Guide](Code-Generation.md) for details.
+See our [Code Generation Guide](https://github.com/simple-yet-efficient/rest-express/wiki/Code-Generation) for details.
 
 ## Technical Questions
 
@@ -54,7 +54,7 @@ Implement the `IAuthProvider` interface for custom authentication.
 2. Use consistent naming conventions
 3. Document request/response examples
 4. Utilize variables for common values
-See [Best Practices](Best-Practices.md) for detailed guidance.
+See [Best Practices](https://github.com/simple-yet-efficient/rest-express/wiki/Best-Practices) for detailed guidance.
 
 ### Q: Can I use environment variables?
 **A:** Yes, REST Express supports Postman environment variables. They can be:
@@ -67,7 +67,7 @@ See [Best Practices](Best-Practices.md) for detailed guidance.
 1. Try-catch blocks with ApiException
 2. Error callbacks in coroutines
 3. Global error handlers
-See [Error Handling](Examples.md#error-handling) examples.
+See [Error Handling](https://github.com/simple-yet-efficient/rest-express/wiki/Examples#error-handling) examples.
 
 ## Troubleshooting
 
@@ -76,14 +76,14 @@ See [Error Handling](Examples.md#error-handling) examples.
 1. Invalid JSON format
 2. Unsupported Postman version
 3. Missing required fields
-See [Troubleshooting](Troubleshooting.md#import-issues) for solutions.
+See [Troubleshooting](https://github.com/simple-yet-efficient/rest-express/wiki/Troubleshooting#import-issues) for solutions.
 
 ### Q: Why doesn't my generated code compile?
 **A:** Check these common issues:
 1. Missing dependencies
 2. Incorrect Unity version
 3. Invalid type references
-See [Compilation Errors](Troubleshooting.md#compilation-errors).
+See [Compilation Errors](https://github.com/simple-yet-efficient/rest-express/wiki/Troubleshooting#compilation-errors).
 
 ### Q: How do I report bugs?
 **A:** To report bugs:
@@ -122,7 +122,7 @@ See [Compilation Errors](Troubleshooting.md#compilation-errors).
 2. Use meaningful names
 3. Document responses
 4. Handle errors consistently
-See [Best Practices](Best-Practices.md) for more.
+See [Best Practices](https://github.com/simple-yet-efficient/rest-express/wiki/Best-Practices) for more.
 
 ### Q: Should I use async or coroutines?
 **A:** Choose based on your needs:

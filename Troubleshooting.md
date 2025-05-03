@@ -59,7 +59,7 @@ This guide helps you resolve common issues you might encounter while using REST 
    ✓ "Get User Profile"  → GetUserProfileAsync
    ✗ "GET /users/{id}"   → GetUsersIdAsync
    ```
-2. Follow naming conventions in [Best Practices](Best-Practices.md)
+2. Follow naming conventions in [Best Practices](https://github.com/simple-yet-efficient/rest-express/wiki/Best-Practices)
 
 ### Type Generation Errors
 
@@ -182,8 +182,8 @@ This guide helps you resolve common issues you might encounter while using REST 
 
 If you're still experiencing problems:
 
-1. Check the [FAQ](FAQ.md) for common questions
-2. Review [Best Practices](Best-Practices.md)
+1. Check the [FAQ](https://github.com/simple-yet-efficient/rest-express/wiki/FAQ) for common questions
+2. Review [Best Practices](https://github.com/simple-yet-efficient/rest-express/wiki/Best-Practices)
 3. Search [existing issues](https://github.com/simple-yet-efficient/rest-express/issues)
 4. Contact [support](mailto:aqaddora96@gmail.com) with:
    - REST Express version
