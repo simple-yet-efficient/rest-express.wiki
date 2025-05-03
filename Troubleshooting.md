@@ -119,7 +119,8 @@ This guide helps you resolve common issues you might encounter while using REST 
 ✔️ **Solutions**:
 1. Adjust timeout settings:
    ```csharp
-   UnityWebRequest.timeout = 30;  // Seconds
+   var request = new UnityWebRequest();
+   request.timeout = 30;  // Seconds
    ```
 2. Check network connectivity
 3. Verify API endpoint availability

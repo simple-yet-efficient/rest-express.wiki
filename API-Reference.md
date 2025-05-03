@@ -38,56 +38,78 @@ This reference guide provides detailed information about REST Express's features
 
 ### Configuration Options
 - **Script Name**: Output class name
-- **Method Type**: Async/Coroutine
 - **Collection**: Source collection
 - **Output Path**: Generated file location
 
 ### Generated Features
-- **Method Types**: GET, POST, PUT, DELETE, etc.
-- **Parameter Handling**: Query, body, headers
-- **Response Types**: JSON deserialization
-- **Error Handling**: Try-catch blocks
-- **Cancellation**: Token support
+- **Singleton Pattern**: Automatic instance management
+- **MonoBehaviour Integration**: Unity lifecycle support
+- **Coroutine-based Requests**: Unity-friendly async operations
+- **Form Data Handling**: WWWForm support
+- **Error Handling**: Callback-based error management
 - **Documentation**: XML comments
 
 ## Generated Code Structure
 
-### Base Classes
+### Base Class
 ```csharp
-public class ApiClient
+using UnityEngine;
+using System;
+using System.Text;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine.Networking;
+
+public class ApiClient : MonoBehaviour
 {
-    private readonly string baseUrl;
-    private readonly IAuthProvider authProvider;
-    
-    public ApiClient(string baseUrl, IAuthProvider authProvider = null)
+    private static ApiClient instance;
+    public static ApiClient Instance
     {
-        this.baseUrl = baseUrl;
-        this.authProvider = authProvider;
+        get
+        {
+            if (instance == null)
+            {
+                var go = new GameObject("ApiClient");
+                instance = go.AddComponent<ApiClient>();
+                DontDestroyOnLoad(go);
+            }
+            return instance;
+        }
     }
-    
-    // ... Common functionality
+
+    private void Awake()
+    {
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        instance = this;
+        DontDestroyOnLoad(gameObject);
+    }
+
+    // Collection Variables
+    private const string baseUrl = "http://localhost:3000";
+    private const string userId = "0001";
+    private const string levelId = "1";
 }
 ```
 
 ### Request Methods
 ```csharp
-// Async Method
-public async Task<TResponse> GetDataAsync<TResponse>(
-    string endpoint,
-    Dictionary<string, string> queryParams = null,
-    CancellationToken cancellationToken = default)
+// Example generated method
+public void CreateUser(string username = "simple_yet_efficient", 
+    string email = "aqaddora96@gmail.com", 
+    string password = "123456", 
+    Action<string> onSuccess = null, 
+    Action<string> onError = null)
 {
-    // Implementation
-}
-
-// Coroutine Method
-public IEnumerator GetData<TResponse>(
-    string endpoint,
-    Action<TResponse> onSuccess,
-    Action<string> onError,
-    Dictionary<string, string> queryParams = null)
-{
-    // Implementation
+    string requestUrl = $"{baseUrl}/users";
+    var form = new WWWForm();
+    form.AddField("username", username);
+    form.AddField("email", email);
+    form.AddField("password", password);
+    SendFormRequest(requestUrl, "POST", onSuccess, onError, form, null);
 }
 ```
 
@@ -95,87 +117,112 @@ public IEnumerator GetData<TResponse>(
 
 ### GET Request
 ```csharp
-public async Task<UserData> GetUserAsync(string userId)
+public void GetUserProfile(Action<string> onSuccess = null, Action<string> onError = null)
 {
-    return await SendRequestAsync<UserData>($"users/{userId}");
+    string requestUrl = $"{baseUrl}/users/{userId}";
+    SendRequest(requestUrl, "GET", onSuccess, onError, null, null);
 }
 ```
 
-### POST Request
+### POST Request with Form Data
 ```csharp
-public async Task<LoginResponse> LoginAsync(LoginRequest request)
+public void SaveLevelProgress(string levelId = "{{levelId}}", 
+    string score = "1000", 
+    string stars = "3", 
+    string timeSpent = "120", 
+    Action<string> onSuccess = null, 
+    Action<string> onError = null)
 {
-    return await SendRequestAsync<LoginResponse>("auth/login", HttpMethod.Post, request);
+    string requestUrl = $"{baseUrl}/progress/level";
+    var form = new WWWForm();
+    form.AddField("levelId", levelId);
+    form.AddField("score", score);
+    form.AddField("stars", stars);
+    form.AddField("timeSpent", timeSpent);
+    SendFormRequest(requestUrl, "POST", onSuccess, onError, form, null);
 }
 ```
 
 ### File Upload
 ```csharp
-public async Task<FileResponse> UploadFileAsync(string filePath)
+public void UploadMediaFiles(string audio = "", 
+    string image = "", 
+    string description = "Media upload description", 
+    Action<string> onSuccess = null, 
+    Action<string> onError = null)
 {
+    string requestUrl = $"{baseUrl}/media/upload";
     var form = new WWWForm();
-    form.AddBinaryData("file", File.ReadAllBytes(filePath));
-    return await SendFormRequestAsync<FileResponse>("upload", form);
+    form.AddField("description", description);
+    
+    if (!string.IsNullOrEmpty(audio) && System.IO.File.Exists(audio))
+    {
+        byte[] fileData = System.IO.File.ReadAllBytes(audio);
+        string fileName = System.IO.Path.GetFileName(audio);
+        form.AddBinaryData("audio", fileData, fileName);
+    }
+    
+    if (!string.IsNullOrEmpty(image) && System.IO.File.Exists(image))
+    {
+        byte[] fileData = System.IO.File.ReadAllBytes(image);
+        string fileName = System.IO.Path.GetFileName(image);
+        form.AddBinaryData("image", fileData, fileName);
+    }
+    
+    SendFormRequest(requestUrl, "POST", onSuccess, onError, form.data, null);
 }
 ```
 
 ## Response Handling
 
-### Success Response
+### Success Callback
 ```csharp
-public class ApiResponse<T>
-{
-    public T Data { get; set; }
-    public bool Success { get; set; }
-    public string Message { get; set; }
-}
+ApiClient.Instance.GetUserProfile(
+    onSuccess: (response) => {
+        Debug.Log($"User profile: {response}");
+        // Handle success
+    },
+    onError: (error) => {
+        Debug.LogError($"Error: {error}");
+        // Handle error
+    }
+);
 ```
 
-### Error Response
+### Error Handling
 ```csharp
-public class ApiException : Exception
+private IEnumerator SendRequestCoroutine(string url, string method, 
+    Action<string> onSuccess = null, 
+    Action<string> onError = null, 
+    string jsonBody = null, 
+    Dictionary<string, string> headers = null)
 {
-    public int StatusCode { get; }
-    public string ResponseBody { get; }
-    
-    public ApiException(int statusCode, string message, string body)
-        : base(message)
+    using (UnityWebRequest request = new UnityWebRequest(url, method))
     {
-        StatusCode = statusCode;
-        ResponseBody = body;
+        request.downloadHandler = new DownloadHandlerBuffer();
+        
+        if (!string.IsNullOrEmpty(jsonBody))
+        {
+            var bodyRaw = Encoding.UTF8.GetBytes(jsonBody);
+            request.uploadHandler = new UploadHandlerRaw(bodyRaw);
+            request.SetRequestHeader("Content-Type", "application/json");
+        }
+        
+        yield return request.SendWebRequest();
+        
+        if (request.result == UnityWebRequest.Result.ConnectionError || 
+            request.result == UnityWebRequest.Result.ProtocolError)
+        {
+            Debug.LogError($"Request error ({request.responseCode}): {request.error}");
+            onError?.Invoke($"Status: {request.responseCode}, Error: {request.error}");
+        }
+        else
+        {
+            Debug.Log($"Request successful: {method} {url}");
+            onSuccess?.Invoke(request.downloadHandler.text);
+        }
     }
 }
-```
-
-## Error Handling
-
-### Try-Catch Pattern
-```csharp
-try
-{
-    var response = await api.GetUserAsync("123");
-    // Handle success
-}
-catch (ApiException ex) when (ex.StatusCode == 404)
-{
-    // Handle not found
-}
-catch (ApiException ex)
-{
-    // Handle other API errors
-}
-catch (Exception ex)
-{
-    // Handle unexpected errors
-}
-```
-
-### Coroutine Error Handling
-```csharp
-api.GetUser("123",
-    onSuccess: (user) => { /* Handle success */ },
-    onError: (error) => { /* Handle error */ }
-);
 ```
 
 For more detailed examples, check the [Examples](Examples.md) page. 

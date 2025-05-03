@@ -39,7 +39,7 @@ Implement the `IAuthProvider` interface for custom authentication.
 
 ### Q: Can I use it with WebGL builds?
 **A:** Yes, REST Express works with WebGL builds. However, consider:
-- CORS policies
+- CORS policies (ensure your server includes appropriate CORS headers)
 - SSL/HTTPS requirements
 - Browser security restrictions
 

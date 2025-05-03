@@ -1,14 +1,13 @@
 # Code Generation Guide
 
-This guide explains the code generation options and customization features available in REST Express.
+This guide explains the code generation options and features available in REST Express.
 
 ## Table of Contents
 - [Basic Configuration](#basic-configuration)
-- [Method Types](#method-types)
-- [Naming Conventions](#naming-conventions)
-- [Type Generation](#type-generation)
-- [Advanced Options](#advanced-options)
-- [Custom Templates](#custom-templates)
+- [Method Generation](#method-generation)
+- [Request Types](#request-types)
+- [Response Handling](#response-handling)
+- [Error Handling](#error-handling)
 
 ## Basic Configuration
 
@@ -16,276 +15,239 @@ This guide explains the code generation options and customization features avail
 ```csharp
 // Basic settings
 ScriptName = "ApiClient"           // Generated class name
-MethodType = "Async"               // Async or Coroutine
-OutputPath = "Assets/Scripts/API"  // Where to save generated files
+OutputPath = "Assets/GeneratedScripts"  // Where to save generated files
 ```
 
-### Namespace Configuration
+### Class Structure
 ```csharp
 // Generated code structure
-namespace YourGame.API
+public class ApiClient : MonoBehaviour
 {
-    public partial class ApiClient
-    {
-        // Generated methods
-    }
+    private static ApiClient instance;
+    public static ApiClient Instance { get; }
+    
+    private void Awake() { }
+    
+    // Collection Variables
+    private const string baseUrl = "http://localhost:3000";
+    private const string userId = "0001";
+    private const string levelId = "1";
+    
+    // API Methods
+    #region User_Management
+    // User management methods
+    #endregion
+    
+    #region Game_Progress
+    // Game progress methods
+    #endregion
 }
 ```
 
-## Method Types
+## Method Generation
 
-### Async Methods
+### Basic Method Structure
 ```csharp
-// Generated async method
-public async Task<UserProfile> GetUserProfileAsync(
-    string userId,
-    CancellationToken cancellationToken = default)
-{
-    var response = await SendRequestAsync<UserProfile>(
-        $"users/{userId}",
-        HttpMethod.Get,
-        cancellationToken: cancellationToken
-    );
-    return response;
-}
-```
-
-### Coroutine Methods
-```csharp
-// Generated coroutine method
-public IEnumerator GetUserProfile(
-    string userId,
-    Action<UserProfile> onSuccess,
+public void MethodName(
+    string param1 = "default1",
+    string param2 = "default2",
+    Action<string> onSuccess = null,
     Action<string> onError = null)
 {
-    yield return SendRequest<UserProfile>(
-        $"users/{userId}",
-        HttpMethod.Get,
-        onSuccess,
-        onError
-    );
+    string requestUrl = $"{baseUrl}/endpoint";
+    var form = new WWWForm();
+    form.AddField("param1", param1);
+    form.AddField("param2", param2);
+    SendFormRequest(requestUrl, "POST", onSuccess, onError, form, null);
 }
 ```
 
-## Naming Conventions
-
-### Method Names
+### GET Request
 ```csharp
-// Request name → Method name
-"Get User Profile" → GetUserProfileAsync
-"Create New Post" → CreateNewPostAsync
-"Update Settings" → UpdateSettingsAsync
-```
-
-### Parameter Names
-```csharp
-// URL parameters
-"{userId}"     → string userId
-"{postId}"     → string postId
-"?limit={num}" → int limit
-
-// Body parameters
-"userData"     → UserData userData
-"settings"     → Settings settings
-```
-
-## Type Generation
-
-### Response Types
-```csharp
-// From JSON example
+public void GetResource(
+    string resourceId,
+    Action<string> onSuccess = null,
+    Action<string> onError = null)
 {
-    "user": {
-        "id": "123",
-        "name": "John",
-        "scores": [10, 20, 30]
+    string requestUrl = $"{baseUrl}/resources/{resourceId}";
+    SendRequest(requestUrl, "GET", onSuccess, onError, null, null);
+}
+```
+
+### POST Request with Form Data
+```csharp
+public void CreateResource(
+    string name,
+    string description,
+    Action<string> onSuccess = null,
+    Action<string> onError = null)
+{
+    string requestUrl = $"{baseUrl}/resources";
+    var form = new WWWForm();
+    form.AddField("name", name);
+    form.AddField("description", description);
+    SendFormRequest(requestUrl, "POST", onSuccess, onError, form, null);
+}
+```
+
+## Request Types
+
+### Form Data Requests
+```csharp
+private IEnumerator SendFormRequestCoroutine(
+    string url,
+    string method,
+    Action<string> onSuccess = null,
+    Action<string> onError = null,
+    WWWForm form = null,
+    Dictionary<string, string> headers = null)
+{
+    using (UnityWebRequest request = new UnityWebRequest(url, method))
+    {
+        request.downloadHandler = new DownloadHandlerBuffer();
+        
+        if (form != null)
+        {
+            request.uploadHandler = new UploadHandlerRaw(form.data);
+            request.SetRequestHeader("Content-Type", "multipart/form-data");
+        }
+        
+        yield return request.SendWebRequest();
+        
+        if (request.result == UnityWebRequest.Result.ConnectionError || 
+            request.result == UnityWebRequest.Result.ProtocolError)
+        {
+            onError?.Invoke($"Status: {request.responseCode}, Error: {request.error}");
+        }
+        else
+        {
+            onSuccess?.Invoke(request.downloadHandler.text);
+        }
     }
 }
-
-// Generated types
-public class UserResponse
-{
-    public User User { get; set; }
-}
-
-public class User
-{
-    public string Id { get; set; }
-    public string Name { get; set; }
-    public List<int> Scores { get; set; }
-}
 ```
 
-### Request Types
+### File Upload
 ```csharp
-// From request body
+public void UploadFile(
+    string filePath,
+    string description,
+    Action<string> onSuccess = null,
+    Action<string> onError = null)
 {
-    "email": "user@example.com",
-    "password": "secret"
-}
-
-// Generated type
-public class LoginRequest
-{
-    public string Email { get; set; }
-    public string Password { get; set; }
-}
-```
-
-## Advanced Options
-
-### Custom Base Class
-```csharp
-// Custom base class
-public abstract class CustomApiClient
-{
-    protected readonly string baseUrl;
-    protected readonly ILogger logger;
+    string requestUrl = $"{baseUrl}/upload";
+    var form = new WWWForm();
+    form.AddField("description", description);
     
-    protected CustomApiClient(string baseUrl, ILogger logger)
+    if (!string.IsNullOrEmpty(filePath) && System.IO.File.Exists(filePath))
     {
-        this.baseUrl = baseUrl;
-        this.logger = logger;
+        byte[] fileData = System.IO.File.ReadAllBytes(filePath);
+        string fileName = System.IO.Path.GetFileName(filePath);
+        form.AddBinaryData("file", fileData, fileName);
     }
-}
-
-// Generated client
-public partial class ApiClient : CustomApiClient
-{
-    public ApiClient(string baseUrl, ILogger logger)
-        : base(baseUrl, logger)
-    {
-    }
+    
+    SendFormRequest(requestUrl, "POST", onSuccess, onError, form.data, null);
 }
 ```
 
-### Response Wrapping
-```csharp
-// Custom response wrapper
-public class ApiResponse<T>
-{
-    public T Data { get; set; }
-    public bool Success { get; set; }
-    public string Message { get; set; }
-}
+## Response Handling
 
-// Usage in generated code
-public async Task<ApiResponse<UserProfile>> GetUserProfileAsync(
-    string userId)
-{
-    return await SendRequestAsync<ApiResponse<UserProfile>>(
-        $"users/{userId}"
-    );
-}
+### Success Callback
+```csharp
+ApiClient.Instance.GetResource(
+    "123",
+    onSuccess: (response) => {
+        Debug.Log($"Resource data: {response}");
+        // Handle success
+    },
+    onError: (error) => {
+        Debug.LogError($"Error: {error}");
+        // Handle error
+    }
+);
 ```
 
 ### Error Handling
 ```csharp
-// Custom error handling
-public class ApiException : Exception
+private IEnumerator SendRequestCoroutine(
+    string url,
+    string method,
+    Action<string> onSuccess = null,
+    Action<string> onError = null,
+    string jsonBody = null,
+    Dictionary<string, string> headers = null)
 {
-    public int StatusCode { get; }
-    public string ResponseBody { get; }
-    
-    public ApiException(int statusCode, string message)
-        : base(message)
+    using (UnityWebRequest request = new UnityWebRequest(url, method))
     {
-        StatusCode = statusCode;
+        request.downloadHandler = new DownloadHandlerBuffer();
+        
+        if (!string.IsNullOrEmpty(jsonBody))
+        {
+            var bodyRaw = Encoding.UTF8.GetBytes(jsonBody);
+            request.uploadHandler = new UploadHandlerRaw(bodyRaw);
+            request.SetRequestHeader("Content-Type", "application/json");
+        }
+        
+        yield return request.SendWebRequest();
+        
+        if (request.result == UnityWebRequest.Result.ConnectionError || 
+            request.result == UnityWebRequest.Result.ProtocolError)
+        {
+            Debug.LogError($"Request error ({request.responseCode}): {request.error}");
+            onError?.Invoke($"Status: {request.responseCode}, Error: {request.error}");
+        }
+        else
+        {
+            Debug.Log($"Request successful: {method} {url}");
+            onSuccess?.Invoke(request.downloadHandler.text);
+        }
     }
 }
-
-// Generated error handling
-try
-{
-    return await SendRequestAsync<T>(endpoint);
-}
-catch (HttpRequestException ex)
-{
-    throw new ApiException(500, ex.Message);
-}
 ```
-
-## Custom Templates
-
-### Template Variables
-```csharp
-// Available template variables
-${ClassName}        // ApiClient
-${MethodName}       // GetUserProfile
-${ReturnType}       // UserProfile
-${Parameters}       // string userId, int limit
-${Endpoint}         // users/{userId}
-${HttpMethod}       // GET, POST, etc.
-```
-
-### Custom Method Template
-```csharp
-// Template file: async_method.template
-public async Task<${ReturnType}> ${MethodName}Async(
-    ${Parameters},
-    CancellationToken cancellationToken = default)
-{
-    var response = await SendRequestAsync<${ReturnType}>(
-        "${Endpoint}",
-        HttpMethod.${HttpMethod},
-        cancellationToken: cancellationToken
-    );
-    
-    // Custom logging
-    logger.Log($"${MethodName} completed: {response}");
-    
-    return response;
-}
-```
-
-### Customizing Generation
-1. Create template files in `Editor/Templates/`
-2. Select template in Script Generator window
-3. Generate code using custom template
 
 ## Best Practices
 
-1. **Consistent Naming**
+1. **Method Organization**
    ```csharp
-   // Good
-   GetUserProfile
-   CreateNewPost
-   UpdateSettings
+   #region User_Management
+   public void CreateUser() { }
+   public void GetUserProfile() { }
+   #endregion
    
-   // Avoid
-   get_user
-   createPost
-   UPDATE_SETTINGS
+   #region Game_Progress
+   public void SaveProgress() { }
+   public void LoadProgress() { }
+   #endregion
    ```
 
-2. **Type Organization**
+2. **Error Handling**
    ```csharp
-   // Group related types
-   namespace YourGame.API
+   ApiClient.Instance.CreateUser(
+       onSuccess: (response) => {
+           // Handle success
+       },
+       onError: (error) => {
+           Debug.LogError($"Error: {error}");
+           // Show error to user
+       }
+   );
+   ```
+
+3. **File Uploads**
+   ```csharp
+   public void UploadProfilePicture(
+       string imagePath,
+       Action<string> onSuccess = null,
+       Action<string> onError = null)
    {
-       public class UserModels
+       if (!System.IO.File.Exists(imagePath))
        {
-           public class Profile { }
-           public class Settings { }
+           onError?.Invoke("File not found");
+           return;
        }
        
-       public class PostModels
-       {
-           public class Post { }
-           public class Comment { }
-       }
+       // Continue with upload
    }
-   ```
-
-3. **Documentation**
-   ```csharp
-   /// <summary>
-   /// Retrieves a user's profile by ID.
-   /// </summary>
-   /// <param name="userId">The unique identifier of the user</param>
-   /// <returns>The user's profile information</returns>
-   public async Task<UserProfile> GetUserProfileAsync(
-       string userId)
    ```
 
 For more examples and best practices, check the [Examples](Examples.md) guide. 
