@@ -81,10 +81,10 @@ The Script Generator offers:
 ## Next Steps
 
 Now that you're set up, explore these topics:
-- [API Reference](API-Reference.md) for detailed functionality
-- [Code Generation Guide](Code-Generation.md) for customization options
-- [Best Practices](Best-Practices.md) for optimal usage
-- [Examples](Examples.md) for common scenarios
-- [Troubleshooting](Troubleshooting.md) for common issues
+- [API Reference](https://github.com/simple-yet-efficient/rest-express/wiki/API-Reference) for detailed functionality
+- [Code Generation Guide](https://github.com/simple-yet-efficient/rest-express/wiki/Code-Generation) for customization options
+- [Best Practices](https://github.com/simple-yet-efficient/rest-express/wiki/Best-Practices) for optimal usage
+- [Examples](https://github.com/simple-yet-efficient/rest-express/wiki/Examples) for common scenarios
+- [Troubleshooting](https://github.com/simple-yet-efficient/rest-express/wiki/Troubleshooting) for common issues
 
-Need help? Check our [Troubleshooting](Troubleshooting.md) guide or [contact support](mailto:aqaddora96@gmail.com). 
+Need help? Check our [Troubleshooting](https://github.com/simple-yet-efficient/rest-express/wiki/Troubleshooting) guide or [contact support](mailto:aqaddora96@gmail.com). 
