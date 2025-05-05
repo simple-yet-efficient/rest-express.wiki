@@ -8,6 +8,7 @@ This guide helps you resolve common issues you might encounter while using REST 
 - [Runtime Issues](#runtime-issues)
 - [Common Error Messages](#common-error-messages)
 - [Unity-Specific Issues](#unity-specific-issues)
+- [Debugging and Logging](#debugging-and-logging)
 
 ## Import Issues
 
@@ -177,6 +178,65 @@ This guide helps you resolve common issues you might encounter while using REST 
    RequestCoroutine();
    ```
 2. Check coroutine lifecycle
+
+## Debugging and Logging
+
+### Enable/Disable Logging
+
+✖️ **Problem**: Need to debug issues or disable verbose logging.
+
+✔️ **Solutions**:
+1. Toggle logging via Unity menu:
+   ```
+   Tools → REST Express → Enable Logging   (When logging is off)
+   Tools → REST Express → Disable Logging  (When logging is on)
+   ```
+2. Effects:
+   - Enable: Adds detailed logs for API calls, variable updates, and errors
+   - Disable: Removes all REST Express logs for cleaner console
+
+### Common Logging Scenarios
+
+1. **Debug API Calls**:
+   ```
+   Enable logging to see:
+   - Request URLs and parameters
+   - Response data
+   - Error details
+   ```
+
+2. **Variable Tracking**:
+   ```
+   Logs show:
+   - Variable updates
+   - Value substitutions
+   - Collection changes
+   ```
+
+3. **Error Investigation**:
+   ```
+   Detailed logs for:
+   - Import failures
+   - Code generation issues
+   - Runtime errors
+   ```
+
+### Best Practices
+
+1. **Development**:
+   - Enable logging during development
+   - Use logs to verify API behavior
+   - Track variable changes
+
+2. **Production**:
+   - Disable logging before building
+   - Remove unnecessary console output
+   - Improve performance
+
+3. **Issue Reporting**:
+   - Enable logging when reporting issues
+   - Include relevant log output
+   - Provide steps to reproduce
 
 ## Still Having Issues?
 
